@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "prioritize",
-  "description": "Pull-by-energy work picker. Reads the repo work queue plus In Progress and Ready cards from Linear, suggests ones that match your current energy, and plans queue refills (prioritize:queue).",
-  "version": "2.1.2",
+  "description": "Pull-by-energy work picker. Reads In Progress and Ready cards from Linear, shows what \"next\" would pick, suggests cards that match your current energy, and plans the Linear order (prioritize:queue).",
+  "version": "3.0.0",
   "skills": "./skills"
 }

@@ -1,54 +1,46 @@
 ---
-description: Propose a prioritized refill or reorder of the repo's work queue (documents/WORK-QUEUE.md) from Linear, and write it only after the user approves. Use when the user says things like "refill the queue", "plan the queue", "what should go in the queue next", "reorder the queue", or when the queue is empty.
+description: Propose the order of the EasyStreetGames Linear issues (priorities, Backlog→Todo moves and blocks), and write it to Linear only after the user approves. "next" then takes the top unblocked Todo issue by priority. Use when the user says things like "plan the queue", "reorder the queue", "what should be next", "set priorities", or when no Todo issue is left for "next".
 ---
 
-# Refill the Work Queue
+# Plan the Linear Order
 
-The work queue (`documents/WORK-QUEUE.md`) is the one ordered list of work, and the user owns it. This skill proposes the next batch of steps and their order, and changes nothing until the user approves.
+Linear is the one list of work, and the user owns its order. "next" takes the top unblocked Todo issue by priority (see the repo's `documents/LINEAR-WORKFLOW.md` if it has one). This skill proposes which issues should be Todo, their priorities and what blocks what, and changes nothing until the user approves.
 
-The file's own "Instructions for Claude" section is the authority on rows, step numbers, statuses and Linear order. Follow it whenever this skill edits the file. If the repo has no `documents/WORK-QUEUE.md`, say so and stop.
-
-Use the `linear-esg` MCP only (team **EasyStreetGames**). The queue lists EAS issues only; never read or write another workspace here.
+Use the `linear-esg` MCP only (team **EasyStreetGames**). Never read or write another workspace here.
 
 ## Steps
 
-### 1. Read the queue
+### 1. Read the board
 
-Read `WORK-QUEUE.md`: the Queue rows that are not `done` or `skipped`, the `▶` step, the Order paragraph, the Not yet ordered table and its notes, and Handoff.
+List the team's open issues: `list_issues` with `state: "started"`, `state: "unstarted"` and `state: "backlog"`. For each one, call `get_issue` with `includeRelations: true`, and read its description, status, priority, labels, estimate, `blockedBy` and `blocks`. Read the comments (`list_comments`) of any issue you're thinking of moving to Todo, because notes like "Rob plays levels 3–5 first" or "Eric's to fix" mean it isn't ready.
 
-### 2. Gather candidates
+If the repo has `documents/LINEAR-WORKFLOW.md`, read its Handoff section too.
 
-Candidates are the Not yet ordered issues, plus Todo and In Progress EAS cards that aren't in the queue (`list_issues` with `state: "unstarted"` and `state: "started"`). For each one, call `get_issue` with `includeRelations: true` and read its description, status, estimate, `blockedBy` and `blocks`.
+### 2. Propose an order
 
-Notes in the queue file outrank Linear text. A note like "Rob plays levels 3–5 first" or "Eric's to fix" means the issue isn't ready to queue.
+Propose the order of the Todo issues as a table in chat, top first. Show the issues that are already Todo and up to five Backlog issues worth moving up:
 
-### 3. Propose an order
-
-Propose five to eight steps at most, as a table in chat:
-
-| # | Issue | Type | Step | Why here |
+| # | Issue | Now | Proposed | Why here |
 |---|---|---|---|---|
 
-- Blockers come first, then unblocked work that unblocks others, then work that continues something just finished.
-- An issue may need more than one step (design, then build). Keep a design step and its build step apart, since design stops at `awaiting approval`.
-- Types are the file's: `lesson`, `design`, `build`, `fix`, `close`, `other`.
+- **Now** and **Proposed** show status and priority, e.g. `Backlog · None` → `Todo · High`.
+- Put blockers first, then unblocked work that unblocks others, then work that continues something just finished.
+- Use Urgent, High, Medium and Low for a split that's as even as possible, front to back. If there are fewer than four issues, use the top of the scale only. A blocker's priority is at least as high as the priority of the issue it blocks.
+- List any `blockedBy` relations to add or remove.
 - Give each row a one-sentence reason for its place.
 
-Below the table, list what you left out and why (waiting on someone, too vague to start, superseded). If the queue still has open rows, say whether the new steps go after them or whether you suggest a reorder, and why.
+Below the table, list what you left out and why: waiting on someone, `awaiting approval`, too vague to start, or superseded. Leave In Progress issues and `awaiting approval` issues where they are, unless the user asks.
 
-### 4. Wait for approval
+### 3. Wait for approval
 
-Ask the user to approve the proposal or change it. Write nothing before that. Revise and re-propose as often as they ask.
+Ask the user to approve the proposal or change it. Write nothing before that. Revise and propose again as often as they ask.
 
-### 5. Write it
+### 4. Write it
 
-On approval:
+On approval, on `linear-esg`:
 
-1. Add the rows to the Queue table. Step numbers continue the file's count, status is `todo`, and `▶` goes on the first row that isn't `done`.
-2. Remove the queued issues from Not yet ordered.
-3. Update **Current step** and the **Order** paragraph (what this batch is and today's date).
-4. Run the file's **Linear order** sync on `linear-esg` (priorities and blocks). Don't ask first.
-5. Set every queued issue that is still in Backlog to **Todo** in Linear. Leave In Progress issues alone.
-6. Commit the file only if the user asks.
+1. Set each issue's status and priority (`save_issue`).
+2. Add and remove the `blockedBy` relations you proposed (`blockedBy` / `removeBlockedBy`). Leave `relatedTo` alone.
+3. Issues that drop out of the order go back to Backlog with priority None, unless they've already started.
 
-End with one line: how many steps were queued and what `▶` is now.
+End with one line: how many issues changed and what "next" would pick now.
