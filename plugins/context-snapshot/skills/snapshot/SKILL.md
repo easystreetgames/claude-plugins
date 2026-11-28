@@ -25,12 +25,9 @@ Gather everything before speaking:
 
 3. **Linear board**: Linear is the only task source; do not read `task:*` or `project:*` entities from the MCP memory graph. Read-only: this skill never writes to Linear.
 
-   | Workspace | MCP server | Scope |
-   |-----------|-----------|-------|
-   | EasyStreetGames (EAS) | `linear-esg` | team **EasyStreetGames** |
-   | Intusic (INT) | `linear` | issues assigned to `me` |
+   Read every workspace listed in `~/.claude/work-setup.md` (see **Linear workspaces** at the end), using its MCP server and scope.
 
-   Call `list_issues` on each source with `fields: ["title", "status", "statusType", "project", "updatedAt", "completedAt", "url"]`, once for In Progress (`state: "started"`), once for Ready (`state: "unstarted"`), and once for recently done (`completedAt: "-P14D"`). Group cards by their Linear `project`. Skip a source silently if its server isn't connected.
+   Call `list_issues` on each workspace with `fields: ["title", "status", "statusType", "project", "updatedAt", "completedAt", "url"]`, once for In Progress (`state: "started"`), once for Ready (`state: "unstarted"`), and once for recently done (`completedAt: "-P14D"`). Group cards by their Linear `project`. Skip a source silently if its server isn't connected.
 
 4. **Log file**: Read `{JOURNAL_PATH}/log.md` if present for recent blockers or mid-session notes.
 
@@ -111,3 +108,24 @@ Apply any requested changes and re-confirm. Do not write the file until the user
 ## Step 5 — Write
 
 Overwrite `{JOURNAL_PATH}/current_context.md` with the approved content. Confirm success in one sentence.
+
+## Linear workspaces
+
+The user's Linear setup lives in `~/.claude/work-setup.md` (their home directory), in a **Linear workspaces** table:
+
+```markdown
+## Linear workspaces
+
+| Workspace | Key | MCP server | Scope | Access | Primary |
+|-----------|-----|------------|-------|--------|---------|
+| Acme | ACM | linear | team Acme | write with consent | yes |
+| Side project | SID | linear-side | assigned to me | read-only | |
+```
+
+- **Scope**: `team <name>` lists that team's issues (pass `team`). `assigned to me` lists only issues assigned to the user (pass `assignee: "me"`).
+- **Access**: `read-only` means never write to that workspace. `write with consent` means write only after the user says yes to that specific change.
+- **Primary**: at most one row. It's the workspace "next" picks from and `prioritize:queue` plans.
+
+Call each workspace's tools on its MCP server (for example `mcp__linear__list_issues`).
+
+**If the file or the table is missing**, set it up once, then continue: find the connected Linear MCP servers (tools named `mcp__<server>__list_issues`; `list_teams` on each shows its teams). Ask the user, in one message, which workspaces to include, the scope and access for each, and which one is primary. Write the table to `~/.claude/work-setup.md` (create the file, or add the section and leave the rest of the file alone) and say in one line where it is. If no Linear MCP server is connected, skip setup.

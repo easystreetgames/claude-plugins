@@ -34,7 +34,7 @@ Only pending topics should exist in the graph. After a meeting, remove covered o
 2. Load and display all pending topics for that person as a numbered list.
 3. If no pending topics: "No pending topics found for [Name]. Want to add notes from the meeting?"
 4. Ask: "Which topics did you cover? (say 'all', list numbers like '1 and 3', or tell me what to skip)"
-5. For each discussed topic, call `delete_entities` with that topic's entity name (e.g. `1on1-topic:eric:tripeaks-timeline`). Do **not** append `status: discussed`.
+5. For each discussed topic, call `delete_entities` with that topic's entity name (e.g. `1on1-topic:alex:launch-timeline`). Do **not** append `status: discussed`.
 6. Optionally append a brief line to `{JOURNAL_PATH}/log.md` summarizing what was covered (resolve `JOURNAL_PATH` from `.claude/journal-path.txt` or `./journal`) — narrative belongs in files, not the graph.
 7. Report: "Removed N topic(s) from the queue. [M topic(s) still pending.]"
 8. Ask: "Anything new to queue for the next meeting with [Name]?"

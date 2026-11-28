@@ -24,9 +24,9 @@ Call `read_graph` once at the start. If unavailable, warn the user and continue 
 Keep topics lean: one short `note:` with the capture text is fine (topics are deleted after debrief). Do not add free-form narrative beyond the topic string.
 
 Name conventions:
-- Person: first name lowercase — `eric`, `jack`, `jeremy`
-- Slug: short kebab from the topic — "TriPeaks timeline" → `tripeaks-timeline`
-- Full entity name: `1on1-topic:eric:tripeaks-timeline`
+- Person: first name lowercase — `alex`, `sam`, `priya`
+- Slug: short kebab from the topic — "Launch timeline" → `launch-timeline`
+- Full entity name: `1on1-topic:alex:launch-timeline`
 
 ## Flow
 

@@ -26,6 +26,29 @@ Then invoke the skill:
 | [usability-report](plugins/usability-report/) | `/usability-report:nielsen-review` | Heuristic evaluation against Nielsen's 10 principles — outputs a severity-rated Markdown report |
 | [context-snapshot](plugins/context-snapshot/) | `/context-snapshot:snapshot` | Rebuilds the standing context file from all artifacts — journal entries, Linear board, usability reports, and research notes |
 | [one-on-one](plugins/one-on-one/) | `/one-on-one:add` `/one-on-one:review` `/one-on-one:debrief` | Running topic lists for 1:1 meetings — capture topics as they come up, pull an agenda before the meeting, mark items discussed after |
+| [standup](plugins/standup/) | `/standup:standup` `/standup:sanitize` | Short Yesterday / Today / Blockers report from your journal and Linear board, plus a cleanup pass for posting to a team channel |
+| [ideate](plugins/ideate/) | `/ideate:ideate` | Brainstorm with subagents, score ideas with three topic-specific personas, and rank by normalized score |
+| [firefly](plugins/firefly/) | `/firefly:firefly-prompt` | Interview-driven Adobe Firefly image prompt builder |
+
+## Linear setup
+
+prioritize, standup, context-snapshot and introspection read your Linear board through Linear MCP servers. They take your workspaces from one file, `~/.claude/work-setup.md`:
+
+```markdown
+## Linear workspaces
+
+| Workspace | Key | MCP server | Scope | Access | Primary |
+|-----------|-----|------------|-------|--------|---------|
+| Acme | ACM | linear | team Acme | write with consent | yes |
+| Side project | SID | linear-side | assigned to me | read-only | |
+```
+
+- **MCP server**: the server's name in your MCP config. Its tools are `mcp__<server>__*`.
+- **Scope**: `team <name>`, or `assigned to me` for only your issues.
+- **Access**: `read-only` (never written), or `write with consent` (written only after you say yes).
+- **Primary**: the workspace `prioritize:now` picks "next" from and `prioritize:queue` plans. At most one.
+
+You don't have to write it by hand. The first time one of these skills runs without the file, it lists your connected Linear servers, asks you to fill in the table, and writes the file.
 
 ## Workflows
 
@@ -77,10 +100,10 @@ Run this after a break, after switching machines, or when `prioritize:now` or `j
 ```text
 /context-snapshot:snapshot   ← reads last 14 days of journals, Linear board,
                                 usability reports, and research notes — synthesizes
-                                a fresh current_context.txt for approval before writing
+                                a fresh current_context.md for approval before writing
 ```
 
-All other skills read `current_context.txt` at startup. Running this brings them back in sync.
+All other skills read `current_context.md` at startup. Running this brings them back in sync.
 
 ### Full product loop
 

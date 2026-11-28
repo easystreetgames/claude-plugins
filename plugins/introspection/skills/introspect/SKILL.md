@@ -23,19 +23,16 @@ Load context before speaking:
 
 5. **Linear board**: Linear is the only task source. Do not read or write `task:*` or `project:*` entities in the MCP memory graph.
 
-   | Workspace | MCP server | Scope | Access |
-   |-----------|-----------|-------|--------|
-   | EasyStreetGames (EAS) | `linear-esg` | team **EasyStreetGames** | read; write only with consent (see **Acting on what surfaces**) |
-   | Intusic (INT) | `linear` | issues assigned to `me` | **read-only**, never write |
+   Read every workspace listed in `~/.claude/work-setup.md` (see **Linear workspaces** at the end), using its MCP server, scope and access. Writes follow **Acting on what surfaces**.
 
-   Call `list_issues` on each source with `fields: ["title", "status", "statusType", "priority", "project", "labels", "startedAt", "updatedAt", "completedAt", "url"]`:
+   Call `list_issues` on each workspace with `fields: ["title", "status", "statusType", "priority", "project", "labels", "startedAt", "updatedAt", "completedAt", "url"]`:
    - **In Progress**: `state: "started"`
-   - **Ready**: `state: "unstarted"` (EAS calls it Todo)
+   - **Ready**: `state: "unstarted"` (Linear calls it Todo by default)
    - **Recently done**: `completedAt: "-P14D"`
 
    For In Progress and Ready cards, call `get_issue` with `includeRelations: true` and note any open `blockedBy`.
 
-If neither Linear server is connected, say so in one line and proceed with journal files only. If no journal files exist either, tell the user and offer a freeform conversation instead.
+If no Linear server is connected, say so in one line and proceed with journal files only. If no journal files exist either, tell the user and offer a freeform conversation instead.
 
 ## Finding patterns
 
@@ -70,7 +67,7 @@ When surfacing the next pattern, open with another specific observation. There's
 
 ## Conversation principles
 
-- Be specific: "You mentioned Solitaire in 6 of the last 7 entries" beats "you seem focused on Solitaire."
+- Be specific: "You mentioned the checkout redesign in 6 of the last 7 entries" beats "you seem focused on checkout."
 - Reflect tensions without judging: "You said X is the priority, but your energy seems to be elsewhere — what's that about?" not "you should refocus on X."
 - Follow the user's energy — if they light up on something unexpected, stay there.
 - Don't give advice unless asked. Help them see; don't tell them what to do.
@@ -86,7 +83,7 @@ Do not write to Linear or to the MCP memory graph during the conversation. When 
 [YYYY-MM-DD HH:MM] surfaced in introspect: {dropped thread the user wants to pick up}
 ```
 
-When the session ends, if a confirmed pattern implies a Linear change (a card is blocked, a dropped thread should become a card, a priority no longer fits), list each change in one line. For EAS, offer to make it on `linear-esg` and do it only on a yes. For INT, the user makes the change. Never change Linear priorities or blocking relations unless the user asks for that specific change.
+When the session ends, if a confirmed pattern implies a Linear change (a card is blocked, a dropped thread should become a card, a priority no longer fits), list each change in one line. For a `write with consent` workspace, offer to make it on that workspace's MCP server and do it only on a yes. For a `read-only` workspace, the user makes the change. Never change Linear priorities or blocking relations unless the user asks for that specific change.
 
 ## Writing insights to files
 
@@ -100,7 +97,7 @@ After the user ends the session, write each meaningful pattern that surfaced as 
 date: YYYY-MM-DD
 pattern: {one-sentence description of what was noticed}
 source: introspect
-cards: [EAS-123, INT-45, ...]
+cards: [ACM-123, SID-45, ...]
 projects: [{Linear project name}, ...]
 ---
 
@@ -115,3 +112,24 @@ Append to `{JOURNAL_PATH}/log.md`:
 ```
 [YYYY-MM-DD HH:MM] {concise detail}
 ```
+
+## Linear workspaces
+
+The user's Linear setup lives in `~/.claude/work-setup.md` (their home directory), in a **Linear workspaces** table:
+
+```markdown
+## Linear workspaces
+
+| Workspace | Key | MCP server | Scope | Access | Primary |
+|-----------|-----|------------|-------|--------|---------|
+| Acme | ACM | linear | team Acme | write with consent | yes |
+| Side project | SID | linear-side | assigned to me | read-only | |
+```
+
+- **Scope**: `team <name>` lists that team's issues (pass `team`). `assigned to me` lists only issues assigned to the user (pass `assignee: "me"`).
+- **Access**: `read-only` means never write to that workspace. `write with consent` means write only after the user says yes to that specific change.
+- **Primary**: at most one row. It's the workspace "next" picks from and `prioritize:queue` plans.
+
+Call each workspace's tools on its MCP server (for example `mcp__linear__list_issues`).
+
+**If the file or the table is missing**, set it up once, then continue: find the connected Linear MCP servers (tools named `mcp__<server>__list_issues`; `list_teams` on each shows its teams). Ask the user, in one message, which workspaces to include, the scope and access for each, and which one is primary. Write the table to `~/.claude/work-setup.md` (create the file, or add the section and leave the rest of the file alone) and say in one line where it is. If no Linear MCP server is connected, skip setup.

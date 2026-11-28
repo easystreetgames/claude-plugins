@@ -14,7 +14,7 @@ Rebuilds `current_context.md` — the standing context file read by `prioritize:
 | Artifact | Source |
 |----------|--------|
 | Recent journal entries | `{JOURNAL_PATH}/YYYY-MM-DD.md` (last 14 days) |
-| Linear board | `linear-esg` (EAS) and `linear` (INT, assigned to you): In Progress, Ready, and done in the last 14 days. Read-only |
+| Linear board | Every workspace in `~/.claude/work-setup.md`: In Progress, Ready, and done in the last 14 days. Read-only |
 | Log file | `{JOURNAL_PATH}/log.md` |
 | Insights | `{JOURNAL_PATH}/insights/*.md` |
 | Usability reports | `{JOURNAL_PATH}/usability-report-*.md` |

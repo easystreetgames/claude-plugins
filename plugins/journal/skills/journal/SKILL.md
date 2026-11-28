@@ -63,7 +63,7 @@ After determining `JOURNAL_PATH`, silently check whether any `YYYY-MM-DD.txt` fi
    - Include a "Todo" section as a simple kanban outline — no ranking, no deadlines. The user pulls work by personal energy and bandwidth, so never order items by priority. Use these `###` subheadings (omit any that are empty), with each item as an unchecked `- [ ]` line:
      - **In Progress** — actively being worked
      - **Ready** — unblocked, can be pulled anytime
-     - **Waiting On** — blocked on someone or something else; name who/what (e.g. "— waiting on Jeremy")
+     - **Waiting On** — blocked on someone or something else; name who/what (e.g. "— waiting on Sam")
      - **Someday** — no near-term intent, carried cheaply
      - Items finished since the last entry may appear once as `- [x]` under a **Done** subheading, then drop off in the next entry.
      - Carry items forward from the previous entry's Todo section, moving them between headings as their state changes.

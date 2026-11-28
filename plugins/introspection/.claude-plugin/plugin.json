@@ -2,6 +2,6 @@
   "$schema": "https://www.schemastore.org/claude-code-plugin-manifest.json",
   "name": "introspection",
   "description": "Reflective conversation partner that loads your journal history and Linear board to surface work patterns, stalled tasks, and recurring themes.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "skills": "./skills"
 }
